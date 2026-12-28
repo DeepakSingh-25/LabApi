@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lab-api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/Presentation/Lab.Api", "--launch-profile", "https"],
+      "port": 5100
+    },
+    {
+      "name": "lab-web",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d D:\\Lab\\Web && npx ng serve --port 4200"],
+      "port": 4200
+    }
+  ]
+}

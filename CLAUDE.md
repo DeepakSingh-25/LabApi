@@ -1,8 +1,8 @@
 # Lab API — project guide
 
 .NET 10 Web API, Clean Architecture + MediatR (CQRS) + Repository + Unit of Work.
-EF Core 10 on SQL Server (write), Dapper (fast read), JWT auth, Serilog, FluentValidation.
-DB: shared SQL Server `192.168.120.17`, database `Lab`, SQL login `developer` (password set by the owner, never committed).
+EF Core 10 on PostgreSQL (write), Dapper (fast read), JWT auth, Serilog, FluentValidation.
+DB: Neon PostgreSQL, database `neondb` (password in user-secrets, never committed). The old SQL Server `LAB` database still exists but this API no longer uses it.
 Solution: `Lab.slnx`. Frontend: `../Web` (Angular, camelCase JSON — keep ASP.NET default).
 
 ## Layers (dependency direction: Api → Persistence → Application → Domain)
@@ -31,8 +31,8 @@ Errors anywhere → ExceptionHandlingMiddleware → ApiResponse (400 validation 
 4. Adapter → `Lab.Persistence/Repository/<Name>Repository.cs : Repository<Name>`; register in `PersistenceServiceRegistration.cs`.
 5. Use case → `Lab.Application/Features/<Name>/<Verb><Name>Command.cs` (record + `AbstractValidator` + handler) and DTOs. Return `ApiResponse<TDto>` — never an entity.
 6. Endpoint → `Lab.Api/Controllers/<Name>Controller.cs : BaseController`, one `Mediator.Send(..., cancellationToken)` per action, `ReturnResult(...)`.
-7. Migration → `dotnet ef migrations add <Name> -p src/Infrastructure/Lab.Persistence -s src/Presentation/Lab.Api -o Migrations`, then
-   `dotnet ef migrations script --idempotent ... -o dbscript/NNN_<Name>.sql`. Never run `database update` against the shared server — hand the `.sql` to the owner.
+7. Migration → `dotnet ef migrations add <Name> -p src/Infrastructure/Lab.Persistence -s src/Presentation/Lab.Api --context PostgresDbContext -o Migrations/Postgres`, then
+   `dotnet ef migrations script --idempotent ... -o dbscript/postgres/NNN_<Name>.sql`. Never run `database update` against the shared server — hand the `.sql` to the owner.
 8. `dotnet build Lab.slnx` — 0 errors.
 
 ## Rules
@@ -46,10 +46,13 @@ Errors anywhere → ExceptionHandlingMiddleware → ApiResponse (400 validation 
 
 ## Databases — Claude never writes to one
 
-`DefaultConnection` points at the **shared SQL Server 192.168.120.17** (`Lab`). There is no
-design-time factory, so `dotnet ef database update` would migrate that shared DB.
+`DefaultConnection` points at **Neon PostgreSQL with real patient data**. `PostgresDbContextFactory` gives `dotnet ef` a dummy host on
+purpose, so it can only write files. Tests must stay on SQLite (`ApiFactory` hides the user-secrets connection — keep it that way).
 `.claude/hooks-ps/db-write-guard.ps1` denies DB writes for the main session and every agent.
-Hand back a reviewed idempotent `dbscript/NNN_<Name>.sql` plus the exact command; the owner runs it.
+Hand back a reviewed idempotent `dbscript/postgres/NNN_<Name>.sql` plus the exact command; the owner runs it.
+`dbscript/NNN_*.sql` (outside `postgres/`) are the old SQL Server scripts, kept for reference.
+
+`PostgresDbContext` inherits `ApplicationDbContext` and adapts the model (citext, timestamptz, index filters).
 
 ## Tooling in `.claude/`
 

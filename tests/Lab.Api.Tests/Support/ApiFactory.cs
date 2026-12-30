@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lab.Api.Tests.Support;
 
-// SQLite in-memory + fake email — shared SQL Server (192.168.120.17) ko kabhi nahi chhuta
+// SQLite in-memory + fake email — asli database (Neon) ko kabhi nahi chhuta
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private const string TestJwtKey = "lab-tests-only-signing-key-0123456789abcdef";
@@ -55,6 +55,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Startup placeholder key reject karta hai — test-only strong key (32+ bytes).
         // UseSetting chahiye: Program.cs Build() se pehle config padhta hai, ConfigureAppConfiguration baad me lagta hai
         builder.UseSetting("Jwt:Key", TestJwtKey);
+        // Development mein user-secrets bhi padhe jaate hain, jahan ASLI Neon connection hai. Yahan se use dhak do
+        builder.UseSetting("ConnectionStrings:DefaultConnection", "Host=tests-only.invalid");
 
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -68,6 +70,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
+            // Pehle asli context hatao, warna AddDbContext use nahi badalta aur tests asli database par chalte hain
+            services.RemoveAll<ApplicationDbContext>();
+            services.RemoveAll<PostgresDbContext>();
             services.RemoveAll<DbContextOptions<ApplicationDbContext>>();
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<ApplicationDbContext>));
             services.AddDbContext<ApplicationDbContext>(o => o.UseSqlite(connection));

@@ -4,15 +4,15 @@ using Lab.Application.Interfaces.IService;
 using Lab.Domain.Common;
 using Lab.Domain.Configurations;
 using Lab.Domain.Entities;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using System.Linq.Expressions;
 
 namespace Lab.Persistence.Context
 {
     public class ApplicationDbContext(
-        DbContextOptions<ApplicationDbContext> options,
+        DbContextOptions options,
         IOptions<ConnectionStrings> connectionStrings,
         ICurrentUserService currentUser)
         : DbContext(options), IUnitOfWork
@@ -134,10 +134,10 @@ namespace Lab.Persistence.Context
             {
                 throw new ConcurrentChangeException(ex);
             }
-            // Unique index toota (2601 / 2627) -> DuplicateKeyException, handler 409 banata hai
-            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 } sql)
+            // Unique index toota -> DuplicateKeyException, handler 409 banata hai
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
             {
-                throw new DuplicateKeyException(SqlExceptionParser.GetIndexName(sql.Number, sql.Message), ex);
+                throw new DuplicateKeyException(pg.ConstraintName, ex);
             }
         }
     }

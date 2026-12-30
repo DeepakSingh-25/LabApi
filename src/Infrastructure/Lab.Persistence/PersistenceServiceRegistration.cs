@@ -17,6 +17,8 @@ namespace Lab.Persistence
     {
         public const string JwtKeyError =
             "Jwt:Key is a placeholder or shorter than 32 bytes. Set a real key via user-secrets or the Jwt__Key env var.";
+        public const string ConnectionError =
+            "ConnectionStrings:DefaultConnection is empty. Set it via user-secrets or an env var.";
 
         public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
         {
@@ -30,17 +32,16 @@ namespace Lab.Persistence
             services.Configure<AuthConfig>(configuration.GetSection("Auth"));
 
             // DB Context — EF Core (write) + Dapper (fast read)
-            services.AddDbContext<ApplicationDbContext>(options =>
-            {
-                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"),
-                    sql => sql.EnableRetryOnFailure(maxRetryCount: 3));
+            var connection = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException(ConnectionError);
+            services.AddDbContext<ApplicationDbContext, PostgresDbContext>(options => options
+                .UseNpgsql(connection, sql => sql.EnableRetryOnFailure(maxRetryCount: 3))
                 // Duplicate-key exception text (PII) EF Error level par log na kare
-                options.ConfigureWarnings(w => w
+                .ConfigureWarnings(w => w
                     .Log((CoreEventId.SaveChangesFailed, LogLevel.Debug))
-                    .Log((RelationalEventId.CommandError, LogLevel.Debug)));
-            });
-            services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ApplicationDbContext>());
+                    .Log((RelationalEventId.CommandError, LogLevel.Debug))));
             services.AddScoped<IDapperDbContext, DapperDbContext>();
+            services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
             // Services
             services.AddScoped<ICurrentUserService, CurrentUserService>();

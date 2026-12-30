@@ -22,7 +22,7 @@ namespace Lab.Persistence.Repository
         }
 
         public Task<List<TestParameter>> GetByTestAsync(Guid testId, CancellationToken cancellationToken = default) =>
-            Set.Where(x => x.TestId == testId).ToListAsync(cancellationToken);
+            Set.Where(x => x.TestId == testId).OrderBy(x => x.CreatedOn).ThenBy(x => x.Id).ToListAsync(cancellationToken);
 
         public Task<bool> NameExistsAsync(Guid testId, string name, Guid? excludeId, CancellationToken cancellationToken = default) =>
             Set.AnyAsync(x => x.TestId == testId && x.Name == name && x.Id != excludeId, cancellationToken);

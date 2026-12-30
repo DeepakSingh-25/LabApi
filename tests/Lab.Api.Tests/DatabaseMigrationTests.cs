@@ -46,10 +46,7 @@ public class DatabaseMigrationTests
     [Fact]
     public void EveryEntityChange_HasItsMigration()
     {
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer("Server=unused").Options;
-        // Migrations dbo schema par bani hain
-        using var db = new ApplicationDbContext(options, Options.Create(new ConnectionStrings { DefaultSchema = "dbo" }),
-            new CurrentUserService(new HttpContextAccessor()));
+        using var db = new PostgresDbContextFactory().CreateDbContext([]);
         Assert.False(db.Database.HasPendingModelChanges());
     }
 

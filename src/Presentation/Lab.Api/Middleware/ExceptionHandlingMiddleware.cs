@@ -16,7 +16,7 @@ namespace Lab.Api.Middleware
             }
             catch (Exception ex)
             {
-                // DuplicateKey ka SqlException message PII rakhta hai — sirf index name log karo
+                // DuplicateKey ka database message PII rakhta hai — sirf index name log karo
                 if (ex is DuplicateKeyException dup)
                     logger.LogWarning("Duplicate key on index {IndexName}", dup.IndexName);
                 else if (ex is ConcurrentChangeException)

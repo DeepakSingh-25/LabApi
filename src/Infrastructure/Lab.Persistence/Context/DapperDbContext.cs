@@ -1,7 +1,7 @@
 using Lab.Application.Interfaces.IContext;
 using Lab.Domain.Configurations;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using System.Data;
 
 namespace Lab.Persistence.Context
@@ -10,6 +10,6 @@ namespace Lab.Persistence.Context
     {
         private readonly string _connectionString = connectionStrings.Value.DefaultConnection ?? string.Empty;
 
-        public IDbConnection CreateConnection() => new SqlConnection(_connectionString);
+        public IDbConnection CreateConnection() => new NpgsqlConnection(_connectionString);
     }
 }

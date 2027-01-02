@@ -8,7 +8,7 @@ namespace Lab.Persistence.Context
 {
     public class DapperDbContext(IOptions<ConnectionStrings> connectionStrings) : IDapperDbContext
     {
-        private readonly string _connectionString = connectionStrings.Value.DefaultConnection ?? string.Empty;
+        private readonly string _connectionString = PostgresConnectionSettings.Build(connectionStrings.Value);
 
         public IDbConnection CreateConnection() => new NpgsqlConnection(_connectionString);
     }

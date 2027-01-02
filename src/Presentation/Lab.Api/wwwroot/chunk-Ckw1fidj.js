@@ -1,0 +1,1 @@
+var n=[`#1264c8`,`#0b7f86`,`#6d4bc4`,`#a8650b`,`#23803f`,`#a83a86`,`#4b5b73`,`#b4501e`];function s(r){return n[([...r].reduce((e,o)=>e*31+o.charCodeAt(0),7)>>>0)%n.length]}function c(r){let t=r.trim().split(/\s+/);return(t[0].charAt(0)+(t.length>1?t[t.length-1].charAt(0):``)).toUpperCase()}export{s as n,c as t};

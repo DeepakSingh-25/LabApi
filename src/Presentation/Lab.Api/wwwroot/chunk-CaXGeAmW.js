@@ -1,0 +1,1 @@
+var e=[`Pending`,`In progress`,`Completed`,`Cancelled`];var n=[`Normal`,`Urgent`,`STAT`];var t=[`Cash`,`UPI`,`Card`,`Bank Transfer`];var r=[`Hemolyzed`,`Insufficient Quantity`,`Clotted Sample`,`Unlabeled / Mismatch`,`Leaked Container`,`Other`];export{t as i,n,r,e as t};

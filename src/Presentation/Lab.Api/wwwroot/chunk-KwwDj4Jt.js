@@ -1,0 +1,1 @@
+var e=/^\s*\d{1,7}(\.\d{1,2})?\s*$/;var i=r=>r.toLocaleString(`en-IN`,{style:`currency`,currency:`INR`,minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2});export{i as n,e as t};

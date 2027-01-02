@@ -83,11 +83,17 @@ try
     {
         app.UseHttpsRedirection();
     }
+    // Online par Angular (wwwroot) isi site se chalta hai. Dev mein wwwroot khaali, web 4200 par
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
     app.UseCors(ServiceExtensions.CorsPolicy);
     app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
+    // Galat /api path par 404 hi mile; baaki har path Angular ka route hai (page refresh ke liye)
+    app.MapFallback("/api/{**path}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html");
 
     app.Run();
 }

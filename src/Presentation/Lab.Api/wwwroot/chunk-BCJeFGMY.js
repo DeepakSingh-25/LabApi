@@ -1,0 +1,1 @@
+import{C as GC,d as C,fn as w}from"./chunk-DD0fHd--.js";import{n as Ie}from"./chunk-CJeiqhh2.js";var p=class t{constructor(e){this.api=e}api;find(e,r){return this.api.post(`lookups/${e}`,r).pipe(Ie())}static ɵfac=function(r){return new(r||t)(C(GC))};static ɵprov=w({token:t,factory:t.ɵfac,providedIn:`root`})};export{p as t};

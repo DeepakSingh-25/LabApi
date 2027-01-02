@@ -1,0 +1,1 @@
+var o=t=>t.replace(/[\s()-]/g,``).replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/,``);var e=t=>{let r=String(t.value??``);return!r.trim()||/^[6-9]\d{9}$/.test(o(r))?null:{mobile:!0}};var i=t=>t.replace(/^(\d{5})(\d{5})$/,`$1 $2`);export{i as n,o as r,e as t};

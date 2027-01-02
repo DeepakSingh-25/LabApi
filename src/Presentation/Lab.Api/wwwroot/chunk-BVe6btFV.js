@@ -1,0 +1,1 @@
+import{$t as pe,Xt as p,_ as F,pt as Ur}from"./chunk-DD0fHd--.js";function w(t){t||(t=p(pe));let i=new F(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Ur(i))}export{w as t};

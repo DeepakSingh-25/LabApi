@@ -34,6 +34,7 @@ namespace Lab.Persistence
             // DB Context — EF Core (write) + Dapper (fast read)
             var connection = configuration.GetConnectionString("DefaultConnection");
             if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException(ConnectionError);
+            connection = PostgresConnectionSettings.Build(configuration.GetSection("ConnectionStrings").Get<ConnectionStrings>()!);
             services.AddDbContext<ApplicationDbContext, PostgresDbContext>(options => options
                 .UseNpgsql(connection, sql => sql.EnableRetryOnFailure(maxRetryCount: 3))
                 // Duplicate-key exception text (PII) EF Error level par log na kare

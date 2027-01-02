@@ -1,0 +1,1 @@
+import{N as Kh,yn as ys}from"./chunk-DD0fHd--.js";var n=t=>Kh.email(new ys(String(t.value??``).trim()));export{n as t};
